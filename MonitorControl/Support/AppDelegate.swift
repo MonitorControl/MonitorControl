@@ -45,6 +45,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       menuslidersPrefsVc!,
       keyboardPrefsVc!,
       displaysPrefsVc!,
+      internalDisplayPrefsVc,
       aboutPrefsVc!,
     ],
     style: self.settingsPaneStyle,
@@ -66,6 +67,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     CGDisplayRegisterReconfigurationCallback({ _, _, _ in app.displayReconfigured() }, nil)
     self.configure(firstrun: true)
     DisplayManager.shared.createGammaActivityEnforcer()
+    InternalDisplayController.shared.start(safeMode: self.safeMode)
     self.updaterController.startUpdater()
   }
 
@@ -107,6 +109,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   func applicationWillTerminate(_: Notification) {
     os_log("Goodbye!", type: .info)
+    InternalDisplayController.shared.handleApplicationWillTerminate()
     DisplayManager.shared.resetSwBrightnessForAllDisplays(noPrefSave: true)
     self.updateStatusItemVisibility(true)
   }
@@ -137,6 +140,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   @objc func displayReconfigured() {
     DisplayManager.shared.resetSwBrightnessForAllDisplays(noPrefSave: true)
     CGDisplayRestoreColorSyncSettings()
+    InternalDisplayController.shared.handleDisplayReconfiguration()
     self.reconfigureID += 1
     self.updateMediaKeyTap()
     os_log("Bumping reconfigureID to %{public}@", type: .info, String(self.reconfigureID))
@@ -201,6 +205,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   @objc private func sleepNotification() {
     self.sleepID += 1
     os_log("Sleeping with sleep %{public}@", type: .info, String(self.sleepID))
+    InternalDisplayController.shared.handleWillSleep()
     self.updateMediaKeyTap()
   }
 
@@ -228,6 +233,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         self.job(start: true)
       }
       self.startupActionWriteRepeatAfterSober()
+      InternalDisplayController.shared.handleDidWake()
       self.updateMediaKeyTap()
     }
   }
@@ -258,12 +264,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         self.jobRunning = true
       }
       var refreshedSomething = false
-      for display in DisplayManager.shared.displays {
+      for display in DisplayManager.shared.displays where !InternalDisplayController.shared.isHiddenDisplay(display.identifier) {
         let delta = display.refreshBrightness()
         if delta != 0 {
           refreshedSomething = true
           if prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue) {
-            for targetDisplay in DisplayManager.shared.displays where targetDisplay != display {
+            for targetDisplay in DisplayManager.shared.displays where targetDisplay != display && !InternalDisplayController.shared.isHiddenDisplay(targetDisplay.identifier) {
               os_log("Updating delta from display %{public}@ to display %{public}@", type: .info, String(display.identifier), String(targetDisplay.identifier))
               let newValue = max(0, min(1, targetDisplay.getBrightness() + delta))
               _ = targetDisplay.setBrightness(newValue)
@@ -291,6 +297,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   func settingsReset() {
     os_log("Resetting all settings.")
+    InternalDisplayController.shared.handleSettingsReset()
     if !prefs.bool(forKey: PrefKey.disableCombinedBrightness.rawValue) {
       DisplayManager.shared.resetSwBrightnessForAllDisplays(async: false)
     }

@@ -13,6 +13,15 @@
 /* Shown in the alert dialog */
 "Are you sure you want to reset all settings?" = "确定要重置所有的设置吗？";
 
+/* Shown in menu and settings */
+"Automatically turn off internal display when an external display is connected" = "外接显示器连接时自动关闭内置显示屏";
+
+/* Auto turn-off description */
+"Automatically turns off the built-in display whenever an external monitor is connected, and restores it when disconnected." = "检测到外接显示器连接时自动关闭内置显示屏，断开外接显示器时立即自动恢复。";
+
+/* Built-in display settings label */
+"Automation:" = "自动化：";
+
 /* Sown in menu */
 "Brightness" = "亮度";
 
@@ -22,8 +31,26 @@
 /* Shown in the Display Settings */
 "Built-in Display" = "内置显示器";
 
+/* Built-in display status */
+"Built-in display is OFF (Hardware Disconnect)." = "内置显示屏已关闭（硬件断开模式）。";
+
+/* Built-in display status */
+"Built-in display is OFF (Standard Dim)." = "内置显示屏已关闭（标准调光模式）。";
+
+/* Built-in display status */
+"Built-in display is ON." = "内置显示屏已开启。";
+
+/* Built-in display status */
+"Built-in display is ON. Connect an external display to turn it off." = "内置显示屏已开启。请连接外接显示器后再关闭。";
+
+/* Shown in the alert dialog */
+"Cancel" = "取消";
+
 /* Shown in menu */
 "Check for updates…" = "检查更新…";
+
+/* Internal display error */
+"Connect an external display to turn off the built-in display." = "请先连接外接显示器后再关闭内置显示屏。";
 
 /* Shown in menu */
 "Contrast" = "对比度";
@@ -34,11 +61,20 @@
 /* Shown in record shortcut box */
 "Decrease" = "降低";
 
+/* Standard Dim description */
+"Dims brightness to zero, blacks out gamma, and mirrors the built-in display to your external monitor. Reliable across macOS updates." = "将内置屏亮度与 Gamma 降为零并镜像至外接显示器。完全基于 macOS 标准能力，跨系统更新稳定可靠。";
+
 /* Shown in the alert dialog */
 "Disable gamma control for my displays" = "禁用显示器的伽马值控制";
 
 /* Shown in the main prefs window */
 "Displays" = "显示器";
+
+/* Shown in the alert dialog */
+"Enable" = "启用";
+
+/* Shown in the alert dialog */
+"Enable Hardware Disconnect?" = "启用硬件断开模式？";
 
 /* Shown in the alert dialog */
 "Enable Longer Delay?" = "启用更长的延迟吗？";
@@ -49,11 +85,29 @@
 /* Shown in the main prefs window */
 "General" = "通用";
 
+/* Built-in display shortcut description */
+"Global keyboard shortcut to toggle the built-in display on or off." = "用于快速开启或关闭内置显示屏的全局快捷键。";
+
 /* Shown in the Display Settings */
 "Hardware (Apple)" = "硬件（Apple）";
 
 /* Shown in the Display Settings */
 "Hardware (DDC)" = "硬件（DDC）";
+
+/* Turn-off mode option */
+"Hardware Disconnect (Advanced)" = "硬件断开（高级）";
+
+/* Hardware Disconnect availability warning */
+"Hardware Disconnect is not supported on this macOS version." = "当前 macOS 版本不支持硬件断开模式。";
+
+/* Fallback notice when Hardware Disconnect fails */
+"Hardware Disconnect isn't available right now, so Standard Dim was used instead." = "硬件断开模式当前不可用，已自动回退为标准调光模式。";
+
+/* Internal display error */
+"Hardware Disconnect isn't supported on this macOS version." = "当前 macOS 版本不支持硬件断开模式。";
+
+/* Shown in the alert dialog */
+"Hardware Disconnect uses low-level system controls to power off the internal display pipeline completely. On rare occasions, a restart may be required to bring the built-in display back if recovery fails." = "硬件断开模式会调用底层系统控制彻底关闭内置显示屏管线。若自动恢复失败，极少数情况下可能需要重启电脑才能重新点亮内置屏幕。";
 
 /* Shown in the alert dialog */
 "I'll quit the other app" = "我会退出其它的应用程序";
@@ -70,11 +124,20 @@
 /* Shown in the main prefs window */
 "Keyboard" = "键盘";
 
+/* Internal display error */
+"macOS refused the display configuration change (error %d)." = "macOS 拒绝了显示器配置更改（错误码 %d）。";
+
 /* Shown in record shortcut box */
 "Mute" = "静音";
 
 /* Shown in the alert dialog */
 "No" = "否";
+
+/* Built-in display status */
+"No built-in display detected on this Mac." = "当前 Mac 未检测到内置显示屏。";
+
+/* Internal display error */
+"No built-in display detected." = "未检测到内置显示屏。";
 
 /* Shown in the Display Settings */
 "No Control" = "没有控制";
@@ -82,11 +145,8 @@
 /* Shown in the Display Settings */
 "Other Display" = "其它屏幕";
 
-/* Shown in the alert dialog */
-"Settings for an incompatible previous app version detected. Default settings are reloaded." = "监测到不兼容的旧版本设置。已重新加载默认设置。";
-
-/* Shown in menu */
-"Settings…" = "设置…";
+/* Hardware Disconnect description */
+"Powers down the internal display pipeline completely for best performance and battery life. Uses low-level system controls; on rare occasions a restart may be needed to recover." = "彻底断开内置显示管线电源，提供最佳性能与电池续航。使用底层系统控制，极少数情况下可能需要重启 Mac 恢复显示。";
 
 /* Shown in menu */
 "Quit" = "退出";
@@ -96,6 +156,12 @@
 
 /* Shown in the alert dialog */
 "Safe Mode Activated" = "安全模式已经启动";
+
+/* Shown in the alert dialog */
+"Settings for an incompatible previous app version detected. Default settings are reloaded." = "监测到不兼容的旧版本设置。已重新加载默认设置。";
+
+/* Shown in menu */
+"Settings…" = "设置…";
 
 /* Shown in the alert dialog */
 "Shift was pressed during launch. MonitorControl started in safe mode. Default settings are reloaded, DDC read is blocked." = "启动时按下Shift键。MonitorControl启动时进入安全模式。已还原初始设置，停止DDC读取。";
@@ -115,6 +181,15 @@
 /* Shown in the Display Settings */
 "Software (shade, forced)" = "软件 (遮光, 强制)";
 
+/* Turn-off mode option */
+"Standard Dim (Default)" = "标准调光（默认）";
+
+/* Built-in display settings label */
+"Status:" = "当前状态：";
+
+/* Internal display error */
+"The previous display arrangement couldn't be restored." = "无法恢复先前的显示器排列设置。";
+
 /* Shown in the Display Settings */
 "This display allows for software brightness control via gamma table manipulation or shade as it does not support hardware control. Reasons for this might be using the HDMI port of a Mac mini (which blocks hardware DDC control) or having a blacklisted display." = "这个显示器不支持硬件控制，亮度将通过伽马值或阴影来调整。原因可能是使用了Mac mini的HDMI端口（硬件DDC无法使用）或是使用不兼容的显示器。";
 
@@ -132,6 +207,21 @@
 
 /* Shown in the Display Settings */
 "This is a virtual display (examples: AirPlay, Sidecar, display connected via a DisplayLink Dock or similar) which does not allow hardware or software gammatable control. Shading is used as a substitute but only in non-mirror scenarios. Mouse cursor will be unaffected and artifacts may appear when entering/leaving full screen mode." = "这个是虚拟显示器（例如：AirPlay、Sidecar、通过DisplayLink Dock或类似软件连接的屏幕），不允许硬件或软件伽马值控制。只能在非镜像的情况下以遮光（Shading）作为代替设置方案。进入/离开全屏幕模式时，鼠标将不受影响，并且可能会出现残影。";
+
+/* Shown in record shortcut box */
+"Toggle" = "切换";
+
+/* Built-in display settings label */
+"Toggle shortcut:" = "开关快捷键：";
+
+/* Shown in menu and settings */
+"Turn Internal Display OFF" = "关闭内置显示屏";
+
+/* Shown in menu and settings */
+"Turn Internal Display ON" = "开启内置显示屏";
+
+/* Built-in display settings label */
+"Turn-off mode:" = "关闭模式：";
 
 /* Unknown display name
  Unknown model
