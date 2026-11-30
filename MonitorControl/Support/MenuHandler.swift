@@ -41,9 +41,11 @@ class MenuHandler: NSMenu, NSMenuDelegate {
       let externalDisplays = DisplayManager.shared.displays.filter {
         CGDisplayIsBuiltin($0.identifier) == 0
       }
-      if externalDisplays.count > 0 {
+      if externalDisplays.count > 0 || InternalDisplayController.shared.isHidden {
         showIcon = true
       }
+    } else if menuIconPref == MenuIcon.sliderOnly.rawValue, InternalDisplayController.shared.isHidden {
+      showIcon = true
     }
     app.updateStatusItemVisibility(showIcon)
     self.clearMenu()
@@ -56,11 +58,12 @@ class MenuHandler: NSMenu, NSMenuDelegate {
     displays = DisplayManager.shared.sortDisplaysByFriendlyName()
     let relevant = prefs.integer(forKey: PrefKey.multiSliders.rawValue) == MultiSliders.relevant.rawValue
     let combine = prefs.integer(forKey: PrefKey.multiSliders.rawValue) == MultiSliders.combine.rawValue
-    let numOfDisplays = displays.filter { !$0.isDummy }.count
+    let visibleDisplays = displays.filter { !$0.isDummy && !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }
+    let numOfDisplays = visibleDisplays.count
     if numOfDisplays != 0 {
-      let asSubMenu: Bool = (displays.count > 3 && !relevant && !combine && app.macOS10()) ? true : false
+      let asSubMenu: Bool = (visibleDisplays.count > 3 && !relevant && !combine && app.macOS10()) ? true : false
       var iterator = 0
-      for display in displays where (!relevant || DisplayManager.resolveEffectiveDisplayID(display.identifier) == DisplayManager.resolveEffectiveDisplayID(currentDisplay!.identifier)) && !display.isDummy {
+      for display in visibleDisplays where !relevant || (currentDisplay != nil && DisplayManager.resolveEffectiveDisplayID(display.identifier) == DisplayManager.resolveEffectiveDisplayID(currentDisplay!.identifier)) {
         iterator += 1
         if !relevant, !combine, iterator != 1, app.macOS10() {
           self.insertItem(NSMenuItem.separator(), at: 0)
@@ -71,6 +74,7 @@ class MenuHandler: NSMenu, NSMenuDelegate {
         self.addCombinedDisplayMenuBlock()
       }
     }
+    self.addInternalDisplayMenuSection()
     self.addDefaultMenuOptions()
   }
 
@@ -102,7 +106,7 @@ class MenuHandler: NSMenu, NSMenuDelegate {
   }
 
   func addDisplayMenuBlock(addedSliderHandlers: [SliderHandler], blockName: String, monitorSubMenu: NSMenu, numOfDisplays: Int, asSubMenu: Bool) {
-    if numOfDisplays > 1, prefs.integer(forKey: PrefKey.multiSliders.rawValue) != MultiSliders.relevant.rawValue, !DEBUG_MACOS10, #available(macOS 11.0, *) {
+    if numOfDisplays > 1 || InternalDisplayController.shared.isHidden, prefs.integer(forKey: PrefKey.multiSliders.rawValue) != MultiSliders.relevant.rawValue, !DEBUG_MACOS10, #available(macOS 11.0, *) {
       class BlockView: NSView {
         override func draw(_: NSRect) {
           let radius = prefs.bool(forKey: PrefKey.showTickMarks.rawValue) ? CGFloat(4) : CGFloat(11)
@@ -223,6 +227,66 @@ class MenuHandler: NSMenu, NSMenuDelegate {
         self.updateMenus(dontClose: true)
       }
     }
+  }
+
+  func addInternalDisplayMenuSection() {
+    let controller = InternalDisplayController.shared
+    guard controller.shouldShowMenuSection else {
+      return
+    }
+    if !DEBUG_MACOS10, #available(macOS 11.0, *) {
+      let existingWidth = self.items.compactMap { $0.view?.frame.width }.max() ?? 0
+      let targetWidth = max(210, existingWidth)
+      let showBottomSeparator = prefs.integer(forKey: PrefKey.menuItemStyle.rawValue) != MenuItemStyle.hide.rawValue
+      let sectionView = InternalDisplayMenuView(
+        width: targetWidth,
+        isHidden: controller.isHidden,
+        autoTurnOff: controller.autoTurnOffOnExternal,
+        showTopSeparator: self.items.count > 0,
+        showBottomSeparator: showBottomSeparator,
+        onToggle: { [weak self] in
+          self?.closeMenu()
+          InternalDisplayController.shared.toggleInternalDisplay(userInitiated: true)
+        },
+        onAutoTurnOffChanged: { enabled in
+          InternalDisplayController.shared.autoTurnOffOnExternal = enabled
+        }
+      )
+      let item = NSMenuItem()
+      item.view = sectionView
+      self.insertItem(item, at: self.items.count)
+      return
+    }
+
+    if self.items.count > 0 {
+      self.insertItem(NSMenuItem.separator(), at: self.items.count)
+    }
+
+    let toggleTitle = controller.isHidden
+      ? NSLocalizedString("Turn Internal Display ON", comment: "Shown in menu and settings")
+      : NSLocalizedString("Turn Internal Display OFF", comment: "Shown in menu and settings")
+    let toggleItem = NSMenuItem(title: toggleTitle, action: #selector(self.toggleInternalDisplayClicked(_:)), keyEquivalent: "")
+    toggleItem.target = self
+    self.insertItem(toggleItem, at: self.items.count)
+
+    let autoTitle = NSLocalizedString("Automatically turn off internal display when an external display is connected", comment: "Shown in menu")
+    let autoItem = NSMenuItem(title: autoTitle, action: #selector(self.autoTurnOffInternalDisplayClicked(_:)), keyEquivalent: "")
+    autoItem.target = self
+    autoItem.state = controller.autoTurnOffOnExternal ? .on : .off
+    self.insertItem(autoItem, at: self.items.count)
+
+    if prefs.integer(forKey: PrefKey.menuItemStyle.rawValue) != MenuItemStyle.hide.rawValue {
+      self.insertItem(NSMenuItem.separator(), at: self.items.count)
+    }
+  }
+
+  @objc private func toggleInternalDisplayClicked(_: AnyObject) {
+    InternalDisplayController.shared.toggleInternalDisplay(userInitiated: true)
+  }
+
+  @objc private func autoTurnOffInternalDisplayClicked(_: AnyObject) {
+    InternalDisplayController.shared.autoTurnOffOnExternal.toggle()
+    self.updateMenus(dontClose: true)
   }
 
   func addDefaultMenuOptions() {

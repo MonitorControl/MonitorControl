@@ -65,6 +65,7 @@ class MainPrefsViewController: NSViewController, SettingsPane {
     menuslidersPrefsVc?.view.layoutSubtreeIfNeeded()
     keyboardPrefsVc?.view.layoutSubtreeIfNeeded()
     displaysPrefsVc?.view.layoutSubtreeIfNeeded()
+    internalDisplayPrefsVc.view.layoutSubtreeIfNeeded()
     aboutPrefsVc?.view.layoutSubtreeIfNeeded()
     self.updateGridLayout()
   }
@@ -153,6 +154,7 @@ class MainPrefsViewController: NSViewController, SettingsPane {
       menuslidersPrefsVc?.populateSettings()
       keyboardPrefsVc?.populateSettings()
       displaysPrefsVc?.populateSettings()
+      internalDisplayPrefsVc.populateSettings()
     }
   }
 

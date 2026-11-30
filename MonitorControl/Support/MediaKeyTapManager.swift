@@ -61,7 +61,7 @@ class MediaKeyTapManager: MediaKeyTapDelegate {
         appleDisplay.stepBrightness(isUp: isUp, isSmallIncrement: isSmallIncrement)
       }
       return
-    } else if let internalDisplay = DisplayManager.shared.getBuiltInDisplay() as? AppleDisplay {
+    } else if let internalDisplay = DisplayManager.shared.getBuiltInDisplay() as? AppleDisplay, !InternalDisplayController.shared.isHiddenDisplay(internalDisplay.identifier) {
       internalDisplay.stepBrightness(isUp: isUp, isSmallIncrement: isSmallIncrement)
       return
     }
@@ -107,7 +107,7 @@ class MediaKeyTapManager: MediaKeyTapDelegate {
     guard [.brightnessUp, .brightnessDown].contains(mediaKey), app.sleepID == 0, app.reconfigureID == 0, isPressed, let affectedDisplays = DisplayManager.shared.getAffectedDisplays(isBrightness: true, isVolume: false) else {
       return
     }
-    for display in affectedDisplays where !display.readPrefAsBool(key: .isDisabled) {
+    for display in affectedDisplays where !display.readPrefAsBool(key: .isDisabled) && !InternalDisplayController.shared.isHiddenDisplay(display.identifier) {
       switch mediaKey {
       case .brightnessUp:
         if isContrast, let otherDisplay = display as? OtherDisplay {
@@ -156,6 +156,9 @@ class MediaKeyTapManager: MediaKeyTapDelegate {
     // Remove brightness keys if no external displays are connected, but only if brightness fine control is not active
     var disengageBrightness = true
     for display in DisplayManager.shared.getAllDisplays() where !display.isBuiltIn() {
+      disengageBrightness = false
+    }
+    if InternalDisplayController.shared.hasExternalDisplay {
       disengageBrightness = false
     }
     // Disengage brightness keys on sleep so MacBook native screen can be controlled meanwhile
