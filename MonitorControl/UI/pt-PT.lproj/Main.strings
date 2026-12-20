@@ -296,7 +296,7 @@
 "pVc-wG-Bdh.title" = "Abrir as Preferências de Sistema…";
 
 /* Class = "NSTextFieldCell"; title = "Use software dimming after the display reached zero hardware brightness for extended range. Works for DDC controlled displays only."; ObjectID = "PyY-p9-3NP"; */
-"PyY-p9-3NP.title" = "Usa o escurecimento do software depois da tela atingir zero brilho do hardware para uma faixa estendida. Funciona apenas para monitores controlados por DDC."
+"PyY-p9-3NP.title" = "Usa o escurecimento do software depois da tela atingir zero brilho do hardware para uma faixa estendida. Funciona apenas para monitores controlados por DDC.";
 
 /* Class = "NSMenuItem"; title = "Both standard and custom shortcuts"; ObjectID = "QDG-SA-mRX"; */
 "QDG-SA-mRX.title" = "Atalhos padrão e personalizados";
