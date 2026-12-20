@@ -292,19 +292,19 @@ class DisplayManager {
   }
 
   func getCurrentDisplay(byFocus: Bool = false) -> Display? {
+    var rawDisplayID: CGDirectDisplayID?
     if byFocus {
-      guard let mainDisplayID = NSScreen.main?.displayID else {
-        return nil
-      }
-      return self.displays.first { $0.identifier == mainDisplayID }
+      rawDisplayID = NSScreen.main?.displayID
     } else {
       let mouseLocation = NSEvent.mouseLocation
-      let screens = NSScreen.screens
-      if let screenWithMouse = (screens.first { NSMouseInRect(mouseLocation, $0.frame, false) }) {
-        return self.displays.first { $0.identifier == screenWithMouse.displayID }
+      if let screenWithMouse = (NSScreen.screens.first { NSMouseInRect(mouseLocation, $0.frame, false) }) {
+        rawDisplayID = screenWithMouse.displayID
       }
-      return nil
     }
+    if let rawID = rawDisplayID, let resolved = self.resolveVisibleDisplay(for: rawID) {
+      return resolved
+    }
+    return self.fallbackVisibleDisplayIfInternalHidden()
   }
 
   func addDisplay(display: Display) {
@@ -403,14 +403,14 @@ class DisplayManager {
     var currentDisplay: Display?
     if isBrightness {
       if prefs.integer(forKey: PrefKey.multiKeyboardBrightness.rawValue) == MultiKeyboardBrightness.allScreens.rawValue {
-        affectedDisplays = allDisplays
+        affectedDisplays = allDisplays.filter { !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }
         return affectedDisplays
       }
       currentDisplay = self.getCurrentDisplay(byFocus: prefs.integer(forKey: PrefKey.multiKeyboardBrightness.rawValue) == MultiKeyboardBrightness.focusInsteadOfMouse.rawValue)
     }
     if isVolume {
       if prefs.integer(forKey: PrefKey.multiKeyboardVolume.rawValue) == MultiKeyboardVolume.allScreens.rawValue {
-        affectedDisplays = allDisplays
+        affectedDisplays = allDisplays.filter { !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }
         return affectedDisplays
       } else if prefs.integer(forKey: PrefKey.multiKeyboardVolume.rawValue) == MultiKeyboardVolume.audioDeviceNameMatching.rawValue {
         return self.audioControlTargetDisplays
@@ -418,16 +418,15 @@ class DisplayManager {
       currentDisplay = self.getCurrentDisplay(byFocus: false)
     }
     if let currentDisplay = currentDisplay {
-      affectedDisplays = [currentDisplay]
-      if CGDisplayIsInHWMirrorSet(currentDisplay.identifier) != 0 || CGDisplayIsInMirrorSet(currentDisplay.identifier) != 0, CGDisplayMirrorsDisplay(currentDisplay.identifier) == 0 {
-        for display in allDisplays where CGDisplayMirrorsDisplay(display.identifier) == currentDisplay.identifier {
-          affectedDisplays.append(display)
-        }
-      }
+      affectedDisplays = self.expandMirrorSet(for: currentDisplay, in: allDisplays)
     } else {
       affectedDisplays = []
     }
-    return affectedDisplays
+    var filtered = affectedDisplays.filter { !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }
+    if isBrightness, filtered.isEmpty, InternalDisplayController.shared.isHidden {
+      filtered = allDisplays.filter { !$0.isDummy && !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }
+    }
+    return filtered
   }
 
   static func isDummy(displayID: CGDirectDisplayID) -> Bool {
@@ -455,6 +454,9 @@ class DisplayManager {
   }
 
   static func engageMirror() -> Bool {
+    guard !InternalDisplayController.shared.isHidden else {
+      return false
+    }
     var onlineDisplayIDs = [CGDirectDisplayID](repeating: 0, count: 16)
     var displayCount: UInt32 = 0
     guard CGGetOnlineDisplayList(16, &onlineDisplayIDs, &displayCount) == .success, displayCount > 1 else {
@@ -558,5 +560,54 @@ class DisplayManager {
       }
     }
     return defaultName
+  }
+}
+
+extension DisplayManager {
+  private func resolveVisibleDisplay(for rawID: CGDirectDisplayID) -> Display? {
+    let effectiveID = DisplayManager.resolveEffectiveDisplayID(rawID)
+    if let match = self.displays.first(where: { $0.identifier == effectiveID && !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }) {
+      return match
+    }
+    if let match = self.displays.first(where: { $0.identifier == rawID && !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }) {
+      return match
+    }
+    if CGDisplayIsInHWMirrorSet(rawID) != 0 || CGDisplayIsInMirrorSet(rawID) != 0 {
+      return self.displays.first {
+        !$0.isDummy
+          && !InternalDisplayController.shared.isHiddenDisplay($0.identifier)
+          && (CGDisplayMirrorsDisplay($0.identifier) == rawID || CGDisplayMirrorsDisplay(rawID) == $0.identifier)
+      }
+    }
+    return nil
+  }
+
+  private func fallbackVisibleDisplayIfInternalHidden() -> Display? {
+    guard InternalDisplayController.shared.isHidden else {
+      return nil
+    }
+    if let standardDimExternalID = InternalDisplayController.shared.standardDimExternalDisplayID,
+       let match = self.displays.first(where: { $0.identifier == standardDimExternalID && !InternalDisplayController.shared.isHiddenDisplay($0.identifier) })
+    {
+      return match
+    }
+    let visibleDisplays = self.displays.filter { !$0.isDummy && !InternalDisplayController.shared.isHiddenDisplay($0.identifier) }
+    return visibleDisplays.count == 1 ? visibleDisplays.first : nil
+  }
+
+  private func expandMirrorSet(for currentDisplay: Display, in allDisplays: [Display]) -> [Display] {
+    var result = [currentDisplay]
+    guard CGDisplayIsInHWMirrorSet(currentDisplay.identifier) != 0 || CGDisplayIsInMirrorSet(currentDisplay.identifier) != 0 else {
+      return result
+    }
+    let masterID = CGDisplayMirrorsDisplay(currentDisplay.identifier)
+    if masterID == 0 {
+      for display in allDisplays where CGDisplayMirrorsDisplay(display.identifier) == currentDisplay.identifier {
+        result.append(display)
+      }
+    } else if let masterDisplay = allDisplays.first(where: { $0.identifier == masterID }) {
+      result.append(masterDisplay)
+    }
+    return result
   }
 }

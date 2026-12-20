@@ -38,6 +38,9 @@ class KeyboardShortcutsManager {
     KeyboardShortcuts.onKeyDown(for: .mute) { [self] in
       self.mute()
     }
+    KeyboardShortcuts.onKeyDown(for: .toggleInternalDisplay) {
+      InternalDisplayController.shared.toggleInternalDisplay(userInitiated: true)
+    }
     KeyboardShortcuts.onKeyUp(for: .brightnessUp) { [self] in
       self.disengage()
     }
@@ -72,6 +75,7 @@ class KeyboardShortcutsManager {
     for shortcut in disabledShortcuts {
       KeyboardShortcuts.disable(shortcut)
     }
+    KeyboardShortcuts.enable(.toggleInternalDisplay)
   }
 
   func engage(_ shortcut: KeyboardShortcuts.Name) {

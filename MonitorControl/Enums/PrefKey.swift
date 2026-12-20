@@ -87,6 +87,30 @@ enum PrefKey: String {
   /// Sliders for multiple displays
   case multiSliders
 
+  /// Built-in display off mode (Standard Dim vs Hardware Disconnect)
+  case internalDisplayOffMode
+
+  /// Automatically turn off internal display when an external display is connected
+  case autoTurnOffInternalDisplay
+
+  /// Whether the user acknowledged the Hardware Disconnect warning
+  case internalDisplayHardwareWarningAccepted
+
+  /// Persisted brightness for crash/strand recovery in Standard Dim mode
+  case internalDisplayStrandedBrightness
+
+  /// Persisted built-in display ID for crash/strand recovery in Standard Dim mode
+  case internalDisplayStrandedBuiltinID
+
+  /// Persisted armed flag for crash/strand recovery in Hardware Disconnect mode
+  case internalDisplayHardwareArmed
+
+  /// Persisted built-in display ID for crash/strand recovery in Hardware Disconnect mode
+  case internalDisplayArmedBuiltinID
+
+  /// Persisted built-in display UUID for crash/strand recovery in Hardware Disconnect mode
+  case internalDisplayArmedBuiltinUUID
+
   /* -- Display specific settings */
 
   /// Enable mute DDC for display

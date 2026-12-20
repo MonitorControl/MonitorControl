@@ -50,6 +50,11 @@
 		AAD7DD342CAFF3D90062822F /* Settings in Frameworks */ = {isa = PBXBuildFile; productRef = AAD7DD332CAFF3D90062822F /* Settings */; };
 		AADB625A26BC196900DFFAA5 /* DisplayServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AADB625926BC196900DFFAA5 /* DisplayServices.framework */; };
 		CB0D15010000000000000001 /* KeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB0D15010000000000000002 /* KeyboardShortcuts.swift */; };
+		D10000012C00000100000001 /* InternalDisplayTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000022C00000100000001 /* InternalDisplayTypes.swift */; };
+		D10000032C00000100000001 /* ClamshellMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000042C00000100000001 /* ClamshellMonitor.swift */; };
+		D10000052C00000100000001 /* InternalDisplayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000062C00000100000001 /* InternalDisplayController.swift */; };
+		D10000072C00000100000001 /* InternalDisplayPrefsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000082C00000100000001 /* InternalDisplayPrefsViewController.swift */; };
+		D10000092C00000100000001 /* InternalDisplayMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D100000A2C00000100000001 /* InternalDisplayMenuView.swift */; };
 		F01B0699228221B7008E64DB /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F01B0680228221B6008E64DB /* Localizable.strings */; };
 		F01B069F228221B7008E64DB /* SliderHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01B068F228221B7008E64DB /* SliderHandler.swift */; };
 		F03A8DF21FFBAA6F0034DC27 /* OtherDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03A8DF11FFBAA6F0034DC27 /* OtherDisplay.swift */; };
@@ -133,6 +138,11 @@
 		AA99E81727622EBE00413316 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		AA9AE86E26B5BF3D00B6CA65 /* OSD.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OSD.framework; path = /System/Library/PrivateFrameworks/OSD.framework; sourceTree = "<absolute>"; };
 		AA9AE87026B5BFB700B6CA65 /* CoreDisplay.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreDisplay.framework; path = /System/Library/Frameworks/CoreDisplay.framework; sourceTree = "<absolute>"; };
+		D10000022C00000100000001 /* InternalDisplayTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternalDisplayTypes.swift; sourceTree = "<group>"; };
+		D10000042C00000100000001 /* ClamshellMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClamshellMonitor.swift; sourceTree = "<group>"; };
+		D10000062C00000100000001 /* InternalDisplayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternalDisplayController.swift; sourceTree = "<group>"; };
+		D10000082C00000100000001 /* InternalDisplayPrefsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternalDisplayPrefsViewController.swift; sourceTree = "<group>"; };
+		D100000A2C00000100000001 /* InternalDisplayMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternalDisplayMenuView.swift; sourceTree = "<group>"; };
 		AA9CB6252704BB440086DC0E /* hu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hu; path = hu.lproj/Main.strings; sourceTree = "<group>"; };
 		AA9CB6262704BB440086DC0E /* hu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hu; path = hu.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AA9CB6272704C0530086DC0E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Main.strings; sourceTree = "<group>"; };
@@ -321,6 +331,10 @@
 				AA16139A26BE772E00DCF027 /* Arm64DDC.swift */,
 				AA4398A826DD55DA00943F16 /* IntelDDC.swift */,
 				FE4E0895249D584C003A50BB /* OSDUtils.swift */,
+				D10000022C00000100000001 /* InternalDisplayTypes.swift */,
+				D10000042C00000100000001 /* ClamshellMonitor.swift */,
+				D10000062C00000100000001 /* InternalDisplayController.swift */,
+				D100000A2C00000100000001 /* InternalDisplayMenuView.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -362,6 +376,7 @@
 				AA25F6D026E681D30087F3A2 /* KeyboardPrefsViewController.swift */,
 				AA062E8926C9A039007E628C /* DisplaysPrefsViewController.swift */,
 				AA062E8D26CA7BE5007E628C /* DisplaysPrefsCellView.swift */,
+				D10000082C00000100000001 /* InternalDisplayPrefsViewController.swift */,
 				AA665A5C26C5892800FEF2C1 /* AboutPrefsViewController.swift */,
 			);
 			path = Preferences;
@@ -649,6 +664,11 @@
 				AA25F6CF26E680510087F3A2 /* MenuslidersPrefsViewController.swift in Sources */,
 				AA4398A926DD55DA00943F16 /* IntelDDC.swift in Sources */,
 				6C85EFDA22C941B000227EA1 /* DisplayManager.swift in Sources */,
+				D10000012C00000100000001 /* InternalDisplayTypes.swift in Sources */,
+				D10000032C00000100000001 /* ClamshellMonitor.swift in Sources */,
+				D10000052C00000100000001 /* InternalDisplayController.swift in Sources */,
+				D10000072C00000100000001 /* InternalDisplayPrefsViewController.swift in Sources */,
+				D10000092C00000100000001 /* InternalDisplayMenuView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

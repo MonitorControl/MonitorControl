@@ -13,6 +13,15 @@
 /* Shown in the alert dialog */
 "Are you sure you want to reset all settings?" = "Are you sure you want to reset all settings?";
 
+/* Shown in menu and settings */
+"Automatically turn off internal display when an external display is connected" = "Automatically turn off internal display when an external display is connected";
+
+/* Auto turn-off description */
+"Automatically turns off the built-in display whenever an external monitor is connected, and restores it when disconnected." = "Automatically turns off the built-in display whenever an external monitor is connected, and restores it when disconnected.";
+
+/* Built-in display settings label */
+"Automation:" = "Automation:";
+
 /* Shown in menu */
 "Brightness" = "Brightness";
 
@@ -22,8 +31,26 @@
 /* Shown in the Display Settings */
 "Built-in Display" = "Built-in Display";
 
+/* Built-in display status */
+"Built-in display is OFF (Hardware Disconnect)." = "Built-in display is OFF (Hardware Disconnect).";
+
+/* Built-in display status */
+"Built-in display is OFF (Standard Dim)." = "Built-in display is OFF (Standard Dim).";
+
+/* Built-in display status */
+"Built-in display is ON." = "Built-in display is ON.";
+
+/* Built-in display status */
+"Built-in display is ON. Connect an external display to turn it off." = "Built-in display is ON. Connect an external display to turn it off.";
+
+/* Shown in the alert dialog */
+"Cancel" = "Cancel";
+
 /* Shown in menu */
 "Check for updates…" = "Check for updates…";
+
+/* Internal display error */
+"Connect an external display to turn off the built-in display." = "Connect an external display to turn off the built-in display.";
 
 /* Shown in menu */
 "Contrast" = "Contrast";
@@ -34,11 +61,20 @@
 /* Shown in record shortcut box */
 "Decrease" = "Decrease";
 
+/* Standard Dim description */
+"Dims brightness to zero, blacks out gamma, and mirrors the built-in display to your external monitor. Reliable across macOS updates." = "Dims brightness to zero, blacks out gamma, and mirrors the built-in display to your external monitor. Reliable across macOS updates.";
+
 /* Shown in the alert dialog */
 "Disable gamma control for my displays" = "Disable gamma control for my displays";
 
 /* Shown in the main prefs window */
 "Displays" = "Displays";
+
+/* Shown in the alert dialog */
+"Enable" = "Enable";
+
+/* Shown in the alert dialog */
+"Enable Hardware Disconnect?" = "Enable Hardware Disconnect?";
 
 /* Shown in the alert dialog */
 "Enable Longer Delay?" = "Enable Longer Delay?";
@@ -49,11 +85,29 @@
 /* Shown in the main prefs window */
 "General" = "General";
 
+/* Built-in display shortcut description */
+"Global keyboard shortcut to toggle the built-in display on or off." = "Global keyboard shortcut to toggle the built-in display on or off.";
+
 /* Shown in the Display Settings */
 "Hardware (Apple)" = "Hardware (Apple)";
 
 /* Shown in the Display Settings */
 "Hardware (DDC)" = "Hardware (DDC)";
+
+/* Turn-off mode option */
+"Hardware Disconnect (Advanced)" = "Hardware Disconnect (Advanced)";
+
+/* Hardware Disconnect availability warning */
+"Hardware Disconnect is not supported on this macOS version." = "Hardware Disconnect is not supported on this macOS version.";
+
+/* Fallback notice when Hardware Disconnect fails */
+"Hardware Disconnect isn't available right now, so Standard Dim was used instead." = "Hardware Disconnect isn't available right now, so Standard Dim was used instead.";
+
+/* Internal display error */
+"Hardware Disconnect isn't supported on this macOS version." = "Hardware Disconnect isn't supported on this macOS version.";
+
+/* Shown in the alert dialog */
+"Hardware Disconnect uses low-level system controls to power off the internal display pipeline completely. On rare occasions, a restart may be required to bring the built-in display back if recovery fails." = "Hardware Disconnect uses low-level system controls to power off the internal display pipeline completely. On rare occasions, a restart may be required to bring the built-in display back if recovery fails.";
 
 /* Shown in the alert dialog */
 "I'll quit the other app" = "I'll quit the other app";
@@ -70,11 +124,20 @@
 /* Shown in the main prefs window */
 "Keyboard" = "Keyboard";
 
+/* Internal display error */
+"macOS refused the display configuration change (error %d)." = "macOS refused the display configuration change (error %d).";
+
 /* Shown in record shortcut box */
 "Mute" = "Mute";
 
 /* Shown in the alert dialog */
 "No" = "No";
+
+/* Built-in display status */
+"No built-in display detected on this Mac." = "No built-in display detected on this Mac.";
+
+/* Internal display error */
+"No built-in display detected." = "No built-in display detected.";
 
 /* Shown in the Display Settings */
 "No Control" = "No Control";
@@ -82,11 +145,8 @@
 /* Shown in the Display Settings */
 "Other Display" = "Other Display";
 
-/* Shown in the alert dialog */
-"Settings for an incompatible previous app version detected. Default settings are reloaded." = "Settings for an incompatible previous app version detected. Default settings are reloaded.";
-
-/* Shown in menu */
-"Settings…" = "Settings…";
+/* Hardware Disconnect description */
+"Powers down the internal display pipeline completely for best performance and battery life. Uses low-level system controls; on rare occasions a restart may be needed to recover." = "Powers down the internal display pipeline completely for best performance and battery life. Uses low-level system controls; on rare occasions a restart may be needed to recover.";
 
 /* Shown in menu */
 "Quit" = "Quit";
@@ -96,6 +156,12 @@
 
 /* Shown in the alert dialog */
 "Safe Mode Activated" = "Safe Mode Activated";
+
+/* Shown in the alert dialog */
+"Settings for an incompatible previous app version detected. Default settings are reloaded." = "Settings for an incompatible previous app version detected. Default settings are reloaded.";
+
+/* Shown in menu */
+"Settings…" = "Settings…";
 
 /* Shown in the alert dialog */
 "Shift was pressed during launch. MonitorControl started in safe mode. Default settings are reloaded, DDC read is blocked." = "Shift was pressed during launch. MonitorControl started in safe mode. Default settings are reloaded, DDC read is blocked.";
@@ -115,6 +181,15 @@
 /* Shown in the Display Settings */
 "Software (shade, forced)" = "Software (shade, forced)";
 
+/* Turn-off mode option */
+"Standard Dim (Default)" = "Standard Dim (Default)";
+
+/* Built-in display settings label */
+"Status:" = "Status:";
+
+/* Internal display error */
+"The previous display arrangement couldn't be restored." = "The previous display arrangement couldn't be restored.";
+
 /* Shown in the Display Settings */
 "This display allows for software brightness control via gamma table manipulation or shade as it does not support hardware control. Reasons for this might be using the HDMI port of a Mac mini (which blocks hardware DDC control) or having a blacklisted display." = "This display allows for software brightness control via gamma table manipulation or shade as it does not support hardware control. Reasons for this might be using the HDMI port of a Mac mini (which blocks hardware DDC control) or having a blacklisted display.";
 
@@ -132,6 +207,21 @@
 
 /* Shown in the Display Settings */
 "This is a virtual display (examples: AirPlay, Sidecar, display connected via a DisplayLink Dock or similar) which does not allow hardware or software gammatable control. Shading is used as a substitute but only in non-mirror scenarios. Mouse cursor will be unaffected and artifacts may appear when entering/leaving full screen mode." = "This is a virtual display (examples: AirPlay, Sidecar, display connected via a DisplayLink Dock or similar) which does not allow hardware or software gammatable control. Shading is used as a substitute but only in non-mirror scenarios. Mouse cursor will be unaffected and artifacts may appear when entering/leaving full screen mode.";
+
+/* Shown in record shortcut box */
+"Toggle" = "Toggle";
+
+/* Built-in display settings label */
+"Toggle shortcut:" = "Toggle shortcut:";
+
+/* Shown in menu and settings */
+"Turn Internal Display OFF" = "Turn Internal Display OFF";
+
+/* Shown in menu and settings */
+"Turn Internal Display ON" = "Turn Internal Display ON";
+
+/* Built-in display settings label */
+"Turn-off mode:" = "Turn-off mode:";
 
 /* Unknown display name */
 "Unknown" = "Unknown";
