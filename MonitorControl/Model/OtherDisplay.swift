@@ -5,6 +5,9 @@ import IOKit
 import os.log
 
 class OtherDisplay: Display {
+  // Leave room for a strictly greater UInt16 maximum.
+  static let validDDCMinimums = 0 ..< Int(UInt16.max)
+
   var ddc: IntelDDC?
   var arm64ddc: Bool = false
   var arm64avService: IOAVService?
@@ -115,9 +118,17 @@ class OtherDisplay: Display {
       } else {
         os_log("- DDC read disabled.", type: .info)
       }
-      let minDDCOverride = self.readPrefAsInt(key: .minDDCOverride, for: command)
+      var minDDCOverride = self.readPrefAsInt(key: .minDDCOverride, for: command)
+      if !Self.validDDCMinimums.contains(minDDCOverride) {
+        // Earlier versions allowed 65535. Both conversion methods read this preference directly.
+        self.removePref(key: .minDDCOverride, for: command)
+        minDDCOverride = 0
+      }
       let maxDDCOverride = self.readPrefAsInt(key: .maxDDCOverride, for: command)
-      var maxDDC = maxDDCOverride > minDDCOverride ? maxDDCOverride : min(Int(maxDDCValue), DDC_MAX_DETECT_LIMIT)
+      var maxDDC = min(Int(maxDDCValue), DDC_MAX_DETECT_LIMIT)
+      if maxDDCOverride > minDDCOverride, maxDDCOverride <= Int(UInt16.max) {
+        maxDDC = maxDDCOverride
+      }
       if maxDDC <= minDDCOverride {
         maxDDC = max(DDC_MAX_DETECT_LIMIT, minDDCOverride + 1) // A maximum at or below the minimum (some displays report 0) would make every conversion divide by zero
       }

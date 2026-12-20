@@ -260,7 +260,7 @@ class DisplaysPrefsCellView: NSTableCellView {
     let prefKey = PrefKey.minDDCOverride
     let value = sender.stringValue
     if let display = display as? OtherDisplay {
-      if let intValue = Int(value), intValue >= 0, intValue <= 65535 {
+      if let intValue = Int(value), OtherDisplay.validDDCMinimums.contains(intValue) {
         display.savePref(intValue, key: prefKey, for: command)
       } else {
         display.removePref(key: prefKey, for: command)
