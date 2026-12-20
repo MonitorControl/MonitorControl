@@ -5,6 +5,9 @@ import IOKit
 import os.log
 
 class OtherDisplay: Display {
+  // Leave room for a strictly greater UInt16 maximum.
+  static let validDDCMinimums = 0 ..< Int(UInt16.max)
+
   var ddc: IntelDDC?
   var arm64ddc: Bool = false
   var arm64avService: IOAVService?
@@ -108,7 +111,6 @@ class OtherDisplay: Display {
         ddcValues = self.readDDCValues(for: command, tries: UInt(self.pollingCount), minReplyDelay: delay)
         if ddcValues != nil {
           (currentDDCValue, maxDDCValue) = ddcValues ?? (currentDDCValue, maxDDCValue)
-          self.processCurrentDDCValue(isReadFromDisplay: true, command: command, firstrun: firstrun, currentDDCValue: currentDDCValue)
           os_log("- DDC read successful.", type: .info)
         } else {
           os_log("- DDC read failed.", type: .info)
@@ -116,12 +118,27 @@ class OtherDisplay: Display {
       } else {
         os_log("- DDC read disabled.", type: .info)
       }
-      if self.readPrefAsInt(key: .maxDDCOverride, for: command) > self.readPrefAsInt(key: .minDDCOverride, for: command) {
-        self.savePref(self.readPrefAsInt(key: .maxDDCOverride, for: command), key: .maxDDC, for: command)
-      } else {
-        self.savePref(min(Int(maxDDCValue), DDC_MAX_DETECT_LIMIT), key: .maxDDC, for: command)
+      var minDDCOverride = self.readPrefAsInt(key: .minDDCOverride, for: command)
+      if !Self.validDDCMinimums.contains(minDDCOverride) {
+        // Earlier versions allowed 65535. Both conversion methods read this preference directly.
+        self.removePref(key: .minDDCOverride, for: command)
+        minDDCOverride = 0
       }
-      if ddcValues == nil {
+      let maxDDCOverride = self.readPrefAsInt(key: .maxDDCOverride, for: command)
+      var maxDDC = min(Int(maxDDCValue), DDC_MAX_DETECT_LIMIT)
+      if maxDDCOverride > minDDCOverride, maxDDCOverride <= Int(UInt16.max) {
+        maxDDC = maxDDCOverride
+      }
+      if maxDDC <= minDDCOverride {
+        maxDDC = max(DDC_MAX_DETECT_LIMIT, minDDCOverride + 1) // A maximum at or below the minimum (some displays report 0) would make every conversion divide by zero
+      }
+      self.savePref(maxDDC, key: .maxDDC, for: command)
+      if self.readPrefAsFloat(for: command).isNaN {
+        self.removePref(for: command) // Earlier versions could save NaN here, which crashes when converted back to a DDC value
+      }
+      if ddcValues != nil {
+        self.processCurrentDDCValue(isReadFromDisplay: true, command: command, firstrun: firstrun, currentDDCValue: currentDDCValue)
+      } else {
         self.processCurrentDDCValue(isReadFromDisplay: false, command: command, firstrun: firstrun, currentDDCValue: currentDDCValue)
         currentDDCValue = self.getDDCValueFromPrefs(command)
       }
