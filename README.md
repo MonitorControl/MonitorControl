@@ -80,11 +80,11 @@ To check the setup, move the built-in display's brightness slider in macOS sligh
 
 | MonitorControl version | macOS version     |
 | ---------------------- | ----------------- |
-| v4.0.0                 | Catalina 10.15*   |
+| v4.x                   | Catalina 10.15*   |
 | v3.1.1                 | Mojave 10.14      |
 | v2.1.0                 | Sierra 10.12      |
 
-_* With some limitations - full functionality available on macOS 11 Big Sur or newer._
+_\* Some features are limited on Catalina. Full functionality requires macOS 11 Big Sur or newer. macOS 10.14 Mojave is unofficially supported starting with v4.0.1._
 
 For macOS 27 Golden Gate compatibility [v4.4.0 or newer](https://github.com/MonitorControl/MonitorControl/releases) is required!
 
