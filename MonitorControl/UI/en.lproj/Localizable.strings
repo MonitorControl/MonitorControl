@@ -150,3 +150,12 @@
 
 /* Shown in the alert dialog */
 "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work" = "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work";
+
+/* Shown in menu */
+"Input Source" = "Input Source";
+
+/* Shown in the input source settings */
+"Input %d" = "Input %d";
+
+/* Shown in the input source settings */
+"Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device." = "Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device.";

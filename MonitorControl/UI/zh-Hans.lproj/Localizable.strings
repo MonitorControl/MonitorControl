@@ -152,3 +152,12 @@
 
 /* Shown in the alert dialog */
 "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work" = "您需要在「系统偏好设置」>「安全性与隐私」>「辅助功能」中启用MonitorControl让键盘快捷键生效";
+
+/* Shown in menu */
+"Input Source" = "输入源";
+
+/* Shown in the input source settings */
+"Input %d" = "输入 %d";
+
+/* Shown in the input source settings */
+"Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device." = "快捷键会把鼠标所在的显示器（没有则为第一台外接显示器）切换到列表中相同位置的输入源。显示器正在显示其他设备时也能使用。";

@@ -44,6 +44,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       mainPrefsVc!,
       menuslidersPrefsVc!,
       keyboardPrefsVc!,
+      InputSourcePrefsViewController(),
       displaysPrefsVc!,
       aboutPrefsVc!,
     ],
