@@ -56,6 +56,7 @@ class KeyboardShortcutsManager {
     KeyboardShortcuts.onKeyUp(for: .volumeDown) { [self] in
       self.disengage()
     }
+    InputSourceShortcuts.register()
     self.updateRegistrations()
   }
 

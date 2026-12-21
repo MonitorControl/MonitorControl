@@ -150,3 +150,42 @@
 
 /* Shown in the alert dialog */
 "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work" = "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work";
+
+/* Shown in menu */
+"Input Source" = "Input Source";
+
+/* Shown in the input source settings */
+"Input %d" = "Input %d";
+
+/* Shown in the input source settings */
+"Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device." = "Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device.";
+
+/* Shown in the input source settings */
+"This Mac:" = "This Mac:";
+
+/* Shown in the input source settings */
+"Not set" = "Not set";
+
+/* Shown in the input source settings */
+"This Mac" = "This Mac";
+
+/* Shown in the input source settings */
+"The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably." = "The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably.";
+
+/* Shown in the input source settings */
+"Display:" = "Display:";
+
+/* Shown in the input source settings */
+"Switch Now" = "Switch Now";
+
+/* Shown in the input source settings */
+"Restore Defaults" = "Restore Defaults";
+
+/* Shown in the input source settings */
+"Name" = "Name";
+
+/* Shown in the input source settings */
+"Commands" = "Commands";
+
+/* Shown in the input source settings */
+"Commands are sent in order, separated by commas. 17 sets the standard input select code (VCP 60) to 17. LG 208 uses the LG specific code (VCP F4 on the alternate address). F4=208 or LG F4=208 sets any VCP code, given in hex. Values are decimal, or hex with 0x." = "Commands are sent in order, separated by commas. 17 sets the standard input select code (VCP 60) to 17. LG 208 uses the LG specific code (VCP F4 on the alternate address). F4=208 or LG F4=208 sets any VCP code, given in hex. Values are decimal, or hex with 0x.";

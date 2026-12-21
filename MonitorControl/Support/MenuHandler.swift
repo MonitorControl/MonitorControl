@@ -194,8 +194,23 @@ class MenuHandler: NSMenu, NSMenuDelegate {
       let title = NSLocalizedString("Brightness", comment: "Shown in menu")
       addedSliderHandlers.append(self.setupMenuSliderHandler(command: .brightness, display: display, title: title))
     }
+    let friendlyName = display.readPrefAsString(key: .friendlyName) != "" ? display.readPrefAsString(key: .friendlyName) : display.name
+    if let otherDisplay = display as? OtherDisplay, otherDisplay.canSwitchInput, !otherDisplay.inputSources.isEmpty {
+      // Inserted at the top before the display block is, so it ends up right below that display's sliders.
+      var title = NSLocalizedString("Input Source", comment: "Shown in menu")
+      if numOfDisplays > 1, asSubMenu == false, prefs.integer(forKey: PrefKey.multiSliders.rawValue) == MultiSliders.combine.rawValue {
+        title += " – " + friendlyName
+      }
+      if prefs.integer(forKey: PrefKey.multiSliders.rawValue) == MultiSliders.combine.rawValue || app.macOS10() {
+        monitorSubMenu.insertItem(InputSourceMenuHandler.shared.makeMenuItem(for: otherDisplay, title: title), at: 0)
+      } else {
+        for item in InputSourceMenuHandler.shared.makeSectionItems(for: otherDisplay, title: title).reversed() {
+          monitorSubMenu.insertItem(item, at: 0)
+        }
+      }
+    }
     if prefs.integer(forKey: PrefKey.multiSliders.rawValue) != MultiSliders.combine.rawValue {
-      self.addDisplayMenuBlock(addedSliderHandlers: addedSliderHandlers, blockName: display.readPrefAsString(key: .friendlyName) != "" ? display.readPrefAsString(key: .friendlyName) : display.name, monitorSubMenu: monitorSubMenu, numOfDisplays: numOfDisplays, asSubMenu: asSubMenu)
+      self.addDisplayMenuBlock(addedSliderHandlers: addedSliderHandlers, blockName: friendlyName, monitorSubMenu: monitorSubMenu, numOfDisplays: numOfDisplays, asSubMenu: asSubMenu)
     }
     if addedSliderHandlers.count > 0, prefs.integer(forKey: PrefKey.menuIcon.rawValue) == MenuIcon.sliderOnly.rawValue {
       app.updateStatusItemVisibility(true)
