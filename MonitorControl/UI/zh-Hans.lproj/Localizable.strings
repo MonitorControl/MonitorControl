@@ -161,3 +161,15 @@
 
 /* Shown in the input source settings */
 "Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device." = "快捷键会把鼠标所在的显示器（没有则为第一台外接显示器）切换到列表中相同位置的输入源。显示器正在显示其他设备时也能使用。";
+
+/* Shown in the input source settings */
+"This Mac:" = "这台 Mac：";
+
+/* Shown in the input source settings */
+"Not set" = "未设置";
+
+/* Shown in the input source settings */
+"This Mac" = "这台 Mac";
+
+/* Shown in the input source settings */
+"The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably." = "显示器无法可靠地报告当前输入源，所以菜单会把这台 Mac 所连接的输入源标为当前输入源。";

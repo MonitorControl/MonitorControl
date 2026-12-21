@@ -86,6 +86,28 @@ extension OtherDisplay {
     }
   }
 
+  private var macInputPrefKey: String {
+    "inputSourceMac" + self.prefsId
+  }
+
+  /// Name of the input this Mac is connected to. Displays do not report their current input reliably, but whenever this Mac
+  /// can show its menu on the display, the display is on this input, so the menu marks it as the selected one.
+  /// Defaults to USB-C on LG displays (their usual Mac connection); other displays have no default.
+  var macInputName: String? {
+    get {
+      if let saved = prefs.string(forKey: self.macInputPrefKey) {
+        return saved.isEmpty ? nil : saved
+      }
+      if self.vendorNumber == InputSourcePresets.lgVendorNumber, self.inputSources.contains(where: { $0.name == "USB-C" }) {
+        return "USB-C"
+      }
+      return nil
+    }
+    set {
+      prefs.set(newValue ?? "", forKey: self.macInputPrefKey)
+    }
+  }
+
   var canSwitchInput: Bool {
     !self.isVirtual && !self.isDummy && !self.readPrefAsBool(key: .forceSw) && (Arm64DDC.isArm64 ? self.arm64ddc : self.ddc != nil)
   }
@@ -126,17 +148,52 @@ class InputSourceMenuHandler: NSObject {
     }
   }
 
+  /// Submenu form, used where the inline section does not fit (combined sliders, macOS 10).
   func makeMenuItem(for display: OtherDisplay, title: String) -> NSMenuItem {
     let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
     let submenu = NSMenu()
-    for source in display.inputSources {
-      let sourceItem = NSMenuItem(title: source.name, action: #selector(self.selectInputSource(_:)), keyEquivalent: "")
-      sourceItem.target = self
-      sourceItem.representedObject = Selection(display: display, source: source)
+    for sourceItem in self.makeSourceItems(for: display) {
       submenu.addItem(sourceItem)
     }
     item.submenu = submenu
     return item
+  }
+
+  /// Inline form, like the Output section of the macOS Sound menu: a section header followed by one item per input.
+  func makeSectionItems(for display: OtherDisplay, title: String) -> [NSMenuItem] {
+    let header: NSMenuItem
+    if #available(macOS 14.0, *) {
+      header = NSMenuItem.sectionHeader(title: title)
+    } else {
+      header = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+      header.attributedTitle = NSAttributedString(string: title, attributes: [.foregroundColor: NSColor.secondaryLabelColor, .font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
+      header.isEnabled = false
+    }
+    return [header] + self.makeSourceItems(for: display)
+  }
+
+  /// One item per input. Items of the display the global shortcuts act on show the shortcut for their slot, as menus do.
+  private func makeSourceItems(for display: OtherDisplay) -> [NSMenuItem] {
+    let showShortcuts = InputSourceShortcuts.targetDisplay()?.identifier == display.identifier
+    let macInputName = display.macInputName
+    return display.inputSources.enumerated().map { index, source in
+      let sourceItem = NSMenuItem(title: source.name, action: #selector(self.selectInputSource(_:)), keyEquivalent: "")
+      sourceItem.target = self
+      sourceItem.representedObject = Selection(display: display, source: source)
+      let isSelected = source.name == macInputName
+      if !DEBUG_MACOS10, #available(macOS 11.0, *) {
+        sourceItem.image = InputSourceIcon.circleImage(for: source.name, selected: isSelected)
+      } else {
+        sourceItem.image = InputSourceIcon(name: source.name)?.image
+        sourceItem.state = isSelected ? .on : .off
+      }
+      sourceItem.setAccessibilityValue(isSelected ? NSLocalizedString("This Mac", comment: "Shown in the input source settings") : nil)
+      if showShortcuts, index < KeyboardShortcuts.Name.inputSourceSlots.count, let shortcut = KeyboardShortcuts.getShortcut(for: KeyboardShortcuts.Name.inputSourceSlots[index]), let character = shortcut.menuKeyEquivalent {
+        sourceItem.keyEquivalent = character.lowercased()
+        sourceItem.keyEquivalentModifierMask = shortcut.modifiers
+      }
+      return sourceItem
+    }
   }
 
   @objc func selectInputSource(_ sender: NSMenuItem) {
@@ -144,5 +201,107 @@ class InputSourceMenuHandler: NSObject {
       return
     }
     selection.display.switchInput(to: selection.source)
+  }
+}
+
+/// Port outline icons for the input source menu. SF Symbols has no HDMI or DisplayPort glyphs, so the outlines are drawn
+/// here as template images: menus tint them like any symbol, including the white of a highlighted item.
+enum InputSourceIcon {
+  case usbC, displayPort, hdmi
+
+  init?(name: String) {
+    let name = name.lowercased()
+    if name.contains("usb") || name.contains("thunderbolt") {
+      self = .usbC
+    } else if name.contains("displayport") || name.hasPrefix("dp") {
+      self = .displayPort
+    } else if name.contains("hdmi") {
+      self = .hdmi
+    } else {
+      return nil
+    }
+  }
+
+  /// Draws the port outline in an 18 × 14 point box whose origin is the current origin.
+  func drawOutline(color: NSColor) {
+    let lineWidth: CGFloat = 1.3
+    let outer: NSBezierPath
+    let contact: NSRect
+    switch self {
+    case .usbC:
+      let rect = NSRect(x: 2, y: 4, width: 14, height: 6)
+      outer = NSBezierPath(roundedRect: rect, xRadius: 3, yRadius: 3)
+      contact = NSRect(x: 5, y: 6.35, width: 8, height: 1.3)
+    case .displayPort:
+      // Rectangle with one chamfered corner.
+      outer = NSBezierPath()
+      outer.move(to: NSPoint(x: 1.5, y: 10.5))
+      outer.line(to: NSPoint(x: 16.5, y: 10.5))
+      outer.line(to: NSPoint(x: 16.5, y: 3.5))
+      outer.line(to: NSPoint(x: 4.5, y: 3.5))
+      outer.line(to: NSPoint(x: 1.5, y: 6.5))
+      outer.close()
+      contact = NSRect(x: 4.5, y: 7.2, width: 9.5, height: 1.3)
+    case .hdmi:
+      // Wide top, both bottom corners chamfered.
+      outer = NSBezierPath()
+      outer.move(to: NSPoint(x: 1.5, y: 10.5))
+      outer.line(to: NSPoint(x: 16.5, y: 10.5))
+      outer.line(to: NSPoint(x: 16.5, y: 7.5))
+      outer.line(to: NSPoint(x: 13.5, y: 3.5))
+      outer.line(to: NSPoint(x: 4.5, y: 3.5))
+      outer.line(to: NSPoint(x: 1.5, y: 7.5))
+      outer.close()
+      contact = NSRect(x: 4.5, y: 7.2, width: 9, height: 1.3)
+    }
+    color.set()
+    outer.lineWidth = lineWidth
+    outer.lineJoinStyle = .round
+    outer.stroke()
+    NSBezierPath(roundedRect: contact, xRadius: 0.65, yRadius: 0.65).fill()
+  }
+
+  var image: NSImage {
+    let image = NSImage(size: NSSize(width: 18, height: 14), flipped: false) { _ in
+      self.drawOutline(color: .black)
+      return true
+    }
+    image.isTemplate = true
+    image.accessibilityDescription = "\(self)"
+    return image
+  }
+
+  /// Icon in a circle, as in the Output section of the macOS Sound menu: the selected input gets the accent color.
+  /// Inputs without a known port shape get a generic display symbol.
+  @available(macOS 11.0, *)
+  static func circleImage(for name: String, selected: Bool) -> NSImage {
+    let diameter: CGFloat = 26
+    let icon = Self(name: name)
+    let image = NSImage(size: NSSize(width: diameter, height: diameter), flipped: false) { rect in
+      let circleColor = selected ? NSColor.controlAccentColor : NSColor.labelColor.withAlphaComponent(0.12)
+      let glyphColor = selected ? NSColor.white : NSColor.labelColor.withAlphaComponent(0.8)
+      circleColor.setFill()
+      NSBezierPath(ovalIn: rect).fill()
+      if let icon = icon {
+        NSGraphicsContext.saveGraphicsState()
+        let transform = NSAffineTransform()
+        transform.translateX(by: rect.midX - 9 * 0.9, yBy: rect.midY - 7 * 0.9)
+        transform.scale(by: 0.9)
+        transform.concat()
+        icon.drawOutline(color: glyphColor)
+        NSGraphicsContext.restoreGraphicsState()
+      } else if let symbol = NSImage(systemSymbolName: "display", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 12, weight: .regular)) {
+        let tinted = NSImage(size: symbol.size, flipped: false) { symbolRect in
+          symbol.draw(in: symbolRect)
+          glyphColor.set()
+          symbolRect.fill(using: .sourceAtop)
+          return true
+        }
+        tinted.draw(in: NSRect(x: rect.midX - symbol.size.width / 2, y: rect.midY - symbol.size.height / 2, width: symbol.size.width, height: symbol.size.height))
+      }
+      return true
+    }
+    image.accessibilityDescription = icon.map { "\($0)" }
+    return image
   }
 }

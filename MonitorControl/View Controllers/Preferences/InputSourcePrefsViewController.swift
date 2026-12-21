@@ -58,6 +58,8 @@ class InputSourcePrefsViewController: NSViewController, SettingsPane {
   }
 
   private var slotLabels: [NSTextField] = []
+  private let macInputPopUp = NSPopUpButton()
+  private var macInputDisplay: OtherDisplay?
 
   override func loadView() {
     let grid = NSGridView()
@@ -74,9 +76,17 @@ class InputSourcePrefsViewController: NSViewController, SettingsPane {
       recorder.widthAnchor.constraint(equalToConstant: 160).isActive = true
       grid.addRow(with: [label, recorder])
     }
+    let macInputLabel = NSTextField(labelWithString: NSLocalizedString("This Mac:", comment: "Shown in the input source settings"))
+    macInputLabel.alignment = .right
+    self.macInputPopUp.target = self
+    self.macInputPopUp.action = #selector(self.macInputChanged(_:))
+    self.macInputPopUp.translatesAutoresizingMaskIntoConstraints = false
+    self.macInputPopUp.widthAnchor.constraint(equalToConstant: 160).isActive = true
+    grid.addRow(with: [macInputLabel, self.macInputPopUp])
+    grid.row(at: grid.numberOfRows - 1).topPadding = 8
     grid.column(at: 0).xPlacement = .trailing
 
-    let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device.", comment: "Shown in the input source settings"))
+    let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device.", comment: "Shown in the input source settings") + "\n\n" + NSLocalizedString("The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably.", comment: "Shown in the input source settings"))
     note.textColor = .secondaryLabelColor
     note.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
     note.translatesAutoresizingMaskIntoConstraints = false
@@ -103,5 +113,23 @@ class InputSourcePrefsViewController: NSViewController, SettingsPane {
     for (index, label) in self.slotLabels.enumerated() {
       label.stringValue = index < sources.count ? sources[index].name + ":" : String(format: NSLocalizedString("Input %d", comment: "Shown in the input source settings"), index + 1) + ":"
     }
+    self.macInputDisplay = InputSourceShortcuts.targetDisplay()
+    self.macInputPopUp.removeAllItems()
+    self.macInputPopUp.addItem(withTitle: NSLocalizedString("Not set", comment: "Shown in the input source settings"))
+    self.macInputPopUp.menu?.addItem(NSMenuItem.separator())
+    for source in sources {
+      self.macInputPopUp.addItem(withTitle: source.name)
+    }
+    if let name = self.macInputDisplay?.macInputName, let item = self.macInputPopUp.item(withTitle: name) {
+      self.macInputPopUp.select(item)
+    } else {
+      self.macInputPopUp.selectItem(at: 0)
+    }
+    self.macInputPopUp.isEnabled = self.macInputDisplay != nil
+  }
+
+  @objc private func macInputChanged(_ sender: NSPopUpButton) {
+    self.macInputDisplay?.macInputName = sender.indexOfSelectedItem == 0 ? nil : sender.titleOfSelectedItem
+    app.updateMenusAndKeys()
   }
 }

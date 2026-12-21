@@ -159,3 +159,15 @@
 
 /* Shown in the input source settings */
 "Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device." = "Shortcuts switch the display under the mouse pointer (or the first external display) to the input in the same position of its list. They also work while the display shows another device.";
+
+/* Shown in the input source settings */
+"This Mac:" = "This Mac:";
+
+/* Shown in the input source settings */
+"Not set" = "Not set";
+
+/* Shown in the input source settings */
+"This Mac" = "This Mac";
+
+/* Shown in the input source settings */
+"The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably." = "The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably.";

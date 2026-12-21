@@ -201,7 +201,13 @@ class MenuHandler: NSMenu, NSMenuDelegate {
       if numOfDisplays > 1, asSubMenu == false, prefs.integer(forKey: PrefKey.multiSliders.rawValue) == MultiSliders.combine.rawValue {
         title += " – " + friendlyName
       }
-      monitorSubMenu.insertItem(InputSourceMenuHandler.shared.makeMenuItem(for: otherDisplay, title: title), at: 0)
+      if prefs.integer(forKey: PrefKey.multiSliders.rawValue) == MultiSliders.combine.rawValue || app.macOS10() {
+        monitorSubMenu.insertItem(InputSourceMenuHandler.shared.makeMenuItem(for: otherDisplay, title: title), at: 0)
+      } else {
+        for item in InputSourceMenuHandler.shared.makeSectionItems(for: otherDisplay, title: title).reversed() {
+          monitorSubMenu.insertItem(item, at: 0)
+        }
+      }
     }
     if prefs.integer(forKey: PrefKey.multiSliders.rawValue) != MultiSliders.combine.rawValue {
       self.addDisplayMenuBlock(addedSliderHandlers: addedSliderHandlers, blockName: friendlyName, monitorSubMenu: monitorSubMenu, numOfDisplays: numOfDisplays, asSubMenu: asSubMenu)

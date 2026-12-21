@@ -780,6 +780,11 @@ extension KeyboardShortcuts.Shortcut {
   var shortcutGlyph: String {
     modifiers.shortcutGlyph + (self.keyToCharacter()?.uppercased() ?? "?")
   }
+
+  /// The key as an NSMenuItem key equivalent, for showing a global shortcut next to a menu item.
+  var menuKeyEquivalent: String? {
+    self.keyToCharacter()
+  }
 }
 
 private extension NSEvent {
