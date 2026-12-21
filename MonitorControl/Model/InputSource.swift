@@ -19,6 +19,59 @@ struct InputSourceStep: Codable, Equatable {
   }
 }
 
+/// Text form used in settings, steps separated by commas:
+/// `17` is VCP 0x60 = 17, `LG 208` is the LG alternate 0xF4 = 208, `F4=208` / `LG F4=208` set any VCP code (hex) explicitly.
+/// Values are decimal, or hex with a 0x prefix.
+extension InputSourceStep {
+  var text: String {
+    let prefix = self.alt ? "LG " : ""
+    if self.alt, self.vcp == 0xF4 {
+      return "LG \(self.value)"
+    }
+    if !self.alt, self.vcp == Command.inputSelect.rawValue {
+      return "\(self.value)"
+    }
+    return prefix + String(format: "%02X", self.vcp) + "=\(self.value)"
+  }
+
+  init?(text: String) {
+    var token = text.trimmingCharacters(in: .whitespaces)
+    var alt = false
+    if token.uppercased().hasPrefix("LG") {
+      alt = true
+      token = String(token.dropFirst(2)).trimmingCharacters(in: .whitespaces)
+    }
+    var vcp: UInt8 = alt ? 0xF4 : Command.inputSelect.rawValue
+    if let equals = token.firstIndex(of: "=") {
+      guard let code = UInt8(token[..<equals].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "0x", with: "", options: .caseInsensitive), radix: 16) else {
+        return nil
+      }
+      vcp = code
+      token = String(token[token.index(after: equals)...]).trimmingCharacters(in: .whitespaces)
+    }
+    let value: UInt16?
+    if token.lowercased().hasPrefix("0x") {
+      value = UInt16(token.dropFirst(2), radix: 16)
+    } else {
+      value = UInt16(token)
+    }
+    guard let value = value else {
+      return nil
+    }
+    self.init(vcp: vcp, value: value, alt: alt)
+  }
+
+  static func steps(fromText text: String) -> [InputSourceStep]? {
+    let tokens = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    let steps = tokens.compactMap { InputSourceStep(text: $0) }
+    return steps.isEmpty || steps.count != tokens.count ? nil : steps
+  }
+
+  static func text(for steps: [InputSourceStep]) -> String {
+    steps.map(\.text).joined(separator: ", ")
+  }
+}
+
 /// A selectable input. Some displays need more than one write to reach an input, so an input is a list of steps sent back to back.
 struct InputSource: Codable, Equatable {
   var name: String
@@ -106,6 +159,14 @@ extension OtherDisplay {
     set {
       prefs.set(newValue ?? "", forKey: self.macInputPrefKey)
     }
+  }
+
+  var hasCustomInputSources: Bool {
+    prefs.data(forKey: self.inputSourcesPrefKey) != nil
+  }
+
+  func resetInputSources() {
+    prefs.removeObject(forKey: self.inputSourcesPrefKey)
   }
 
   var canSwitchInput: Bool {

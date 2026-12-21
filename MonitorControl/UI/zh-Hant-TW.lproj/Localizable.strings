@@ -173,3 +173,21 @@
 
 /* Shown in the input source settings */
 "The menu marks the input this Mac is connected to as the current one, because displays do not report their current input reliably." = "顯示器無法可靠地回報目前的輸入來源，所以選單會把這台 Mac 所連接的輸入來源標為目前的輸入來源。";
+
+/* Shown in the input source settings */
+"Display:" = "顯示器：";
+
+/* Shown in the input source settings */
+"Switch Now" = "立即切換";
+
+/* Shown in the input source settings */
+"Restore Defaults" = "回復預設值";
+
+/* Shown in the input source settings */
+"Name" = "名稱";
+
+/* Shown in the input source settings */
+"Commands" = "命令";
+
+/* Shown in the input source settings */
+"Commands are sent in order, separated by commas. 17 sets the standard input select code (VCP 60) to 17. LG 208 uses the LG specific code (VCP F4 on the alternate address). F4=208 or LG F4=208 sets any VCP code, given in hex. Values are decimal, or hex with 0x." = "命令依序傳送，以逗號分隔。17 表示將標準輸入選擇碼（VCP 60）設為 17；LG 208 使用 LG 專用碼（備用位址上的 VCP F4）；F4=208 或 LG F4=208 可指定任意 VCP 碼（十六進位）。數值為十進位，或以 0x 開頭的十六進位。";
