@@ -654,6 +654,26 @@ private final class LocalEventMonitor {
   }
 }
 
+private let menuSpecialKeyMapping: [KeyboardShortcuts.Key: NSEvent.SpecialKey] = [
+  .return: .carriageReturn,
+  .delete: .backspace,
+  .deleteForward: .deleteForward,
+  .end: .end,
+  .help: .help,
+  .home: .home,
+  .tab: .tab,
+  .pageUp: .pageUp,
+  .pageDown: .pageDown,
+  .upArrow: .upArrow,
+  .rightArrow: .rightArrow,
+  .downArrow: .downArrow,
+  .leftArrow: .leftArrow,
+  .f1: .f1, .f2: .f2, .f3: .f3, .f4: .f4, .f5: .f5,
+  .f6: .f6, .f7: .f7, .f8: .f8, .f9: .f9, .f10: .f10,
+  .f11: .f11, .f12: .f12, .f13: .f13, .f14: .f14, .f15: .f15,
+  .f16: .f16, .f17: .f17, .f18: .f18, .f19: .f19, .f20: .f20,
+]
+
 private let keyToCharacterMapping: [KeyboardShortcuts.Key: String] = [
   .return: "↩",
   .delete: "⌫",
@@ -782,8 +802,18 @@ extension KeyboardShortcuts.Shortcut {
   }
 
   /// The key as an NSMenuItem key equivalent, for showing a global shortcut next to a menu item.
+  /// Special keys must be given as the character NSMenuItem expects (e.g. NSF16FunctionKey), not as their display glyph.
   var menuKeyEquivalent: String? {
-    self.keyToCharacter()
+    if let key, let specialKey = menuSpecialKeyMapping[key] {
+      return String(Character(specialKey.unicodeScalar))
+    }
+    if key == .space {
+      return " "
+    }
+    if key == .escape {
+      return "\u{1B}"
+    }
+    return self.keyToCharacter()
   }
 }
 
