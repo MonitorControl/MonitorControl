@@ -266,7 +266,7 @@
 "nty-g6-Sde.title" = "调高亮度";
 
 /* Class = "NSButtonCell"; title = "Separate scales for combined hardware & software dimming"; ObjectID = "O8o-hI-8eR"; */
-"O8o-hI-8eR.title" = "使用硬件结合软件调整时忽略软件调整的范围";
+"O8o-hI-8eR.title" = "组合调光时区分硬件和软件调光刻度";
 
 /* Class = "NSMenuItem"; title = "Disable keyboard"; ObjectID = "oHf-Gh-68c"; */
 "oHf-Gh-68c.title" = "禁用键盘";
@@ -389,7 +389,7 @@
 "yBJ-5d-I7e.title" = "可用";
 
 /* Class = "NSTextFieldCell"; title = "Full OSD scale will be available for hardware brightness control and after reaching 0 brightness, further software dimming will be used."; ObjectID = "YHZ-VL-QJ3"; */
-"YHZ-VL-QJ3.title" = "完整的OSD刻度只涵盖硬件的控制范围，刻度在０以下时以软件调整。";
+"YHZ-VL-QJ3.title" = "完整的 OSD 刻度用于硬件亮度调节。硬件亮度降至最低后，仍可通过软件继续调暗。";
 
 /* Class = "NSTextFieldCell"; title = "Warning! With this option enabled, you might find yourself in a position when you end up with a blank display. This, combined with disabled keyboard controls can be frustrating."; ObjectID = "yi3-e1-wsL"; */
 "yi3-e1-wsL.title" = "警告！启用显示器可以被设置成完全黑屏，如果同时禁用键盘控制可能会导致难以调整设置。";
