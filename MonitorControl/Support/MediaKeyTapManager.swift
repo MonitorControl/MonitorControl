@@ -208,8 +208,21 @@ class MediaKeyTapManager: MediaKeyTapDelegate {
     if !self.readPrivileges(prompt: true), !firstAsk {
       let alert = NSAlert()
       alert.messageText = NSLocalizedString("Shortcuts not available", comment: "Shown in the alert dialog")
-      alert.informativeText = NSLocalizedString("You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work", comment: "Shown in the alert dialog")
+      alert.informativeText = self.permissionAlertInformativeText()
       alert.runModal()
+    }
+  }
+
+  static func permissionAlertInformativeText() -> String {
+    if #available(macOS 27.3, *) {
+      return NSLocalizedString(
+        "To use the standard brightness and volume keys, enable MonitorControl in System Settings > Privacy & Security > System & App Protection Override.\n\nYou can still use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access.",
+        comment: "Shown in the alert dialog"
+      )
+    } else {
+      let baseMessage = NSLocalizedString("You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work", comment: "Shown in the alert dialog")
+      let alternativeMessage = NSLocalizedString("You can still use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access.", comment: "Shown in the alert dialog")
+      return "\(baseMessage)\n\n\(alternativeMessage)"
     }
   }
 

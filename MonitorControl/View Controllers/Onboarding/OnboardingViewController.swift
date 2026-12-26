@@ -4,9 +4,11 @@ import Cocoa
 
 class OnboardingViewController: NSViewController {
   @IBOutlet private var permissionsButton: NSButton!
+  @IBOutlet private var permissionsDescriptionTextField: NSTextField?
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    self.updatePermissionsDescription()
     self.setPermissionsButtonState()
   }
 
@@ -25,6 +27,15 @@ class OnboardingViewController: NSViewController {
   }
 
   // MARK: - Style
+
+  private func updatePermissionsDescription() {
+    if #available(macOS 27.3, *) {
+      self.permissionsDescriptionTextField?.stringValue = NSLocalizedString(
+        "To use the standard brightness and volume keys, add MonitorControl in System Settings > Privacy & Security > System & App Protection Override.\nYou can also use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access.",
+        comment: "Shown in the onboarding window"
+      )
+    }
+  }
 
   private func setPermissionsButtonState() {
     let volumePermissions: Bool = [KeyboardVolume.media.rawValue, KeyboardVolume.both.rawValue].contains(prefs.integer(forKey: PrefKey.keyboardVolume.rawValue))
