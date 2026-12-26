@@ -129,6 +129,7 @@ public class IntelDDC {
       assert(IOObjectRelease(ioIterator) == KERN_SUCCESS)
     }
     while case let ioService = IOIteratorNext(ioIterator), ioService != 0 {
+      defer { IOObjectRelease(ioService) }
       var serviceProperties: Unmanaged<CFMutableDictionary>?
       guard IORegistryEntryCreateCFProperties(ioService, &serviceProperties, kCFAllocatorDefault, IOOptionBits()) == KERN_SUCCESS, serviceProperties != nil else {
         continue
@@ -163,6 +164,7 @@ public class IntelDDC {
         os_log("Failed to get interface %u for framebuffer with ID %u.", type: .error, bus, framebuffer)
         continue
       }
+      defer { IOObjectRelease(interface) }
       var connect: IOI2CConnectRef?
       guard IOI2CInterfaceOpen(interface, IOOptionBits(), &connect) == KERN_SUCCESS else {
         os_log("Failed to connect to interface %u for framebuffer with ID %u.", type: .error, bus, framebuffer)
@@ -193,6 +195,12 @@ public class IntelDDC {
       assert(IOObjectRelease(portIterator) == KERN_SUCCESS)
     }
     while case let port = IOIteratorNext(portIterator), port != 0 {
+      var matched = false
+      defer {
+        if !matched {
+          IOObjectRelease(port)
+        }
+      }
       let dict = IODisplayCreateInfoDictionary(port, IOOptionBits(kIODisplayOnlyPreferredName)).takeRetainedValue() as NSDictionary
       let valueForKey = { (k: String) in
         (dict[k] as? CFIndex).flatMap { Int32(exactly: $0) }.flatMap { UInt32(bitPattern: $0) } ?? 0
@@ -231,6 +239,7 @@ public class IntelDDC {
       os_log("Vendor ID: %u, Product ID: %u, Serial Number: %u", type: .info, portVendorId, portProductId, portSerialNumber)
       os_log("Unit Number: %u", type: .info, CGDisplayUnitNumber(displayId))
       os_log("Service Port: %u", type: .info, port)
+      matched = true
       return port
     }
     os_log("No service port found for display with ID %u.", type: .error, displayId)

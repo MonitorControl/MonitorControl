@@ -171,9 +171,18 @@ class Arm64DDC: NSObject {
       name.deallocate()
     }
     while true {
+      if preceedingEntry != IO_OBJECT_NULL {
+        IOObjectRelease(preceedingEntry)
+      }
       preceedingEntry = entry
       entry = IOIteratorNext(iterator)
-      guard IORegistryEntryGetName(entry, name) == KERN_SUCCESS, entry != MACH_PORT_NULL else {
+      guard entry != MACH_PORT_NULL, IORegistryEntryGetName(entry, name) == KERN_SUCCESS else {
+        if entry != IO_OBJECT_NULL {
+          IOObjectRelease(entry)
+        }
+        if preceedingEntry != IO_OBJECT_NULL {
+          IOObjectRelease(preceedingEntry)
+        }
         break
       }
       let nameString = String(cString: name)
@@ -190,8 +199,12 @@ class Arm64DDC: NSObject {
       ioregService.edidUUID = edidUUID
     }
     let cpath = UnsafeMutablePointer<CChar>.allocate(capacity: MemoryLayout<io_string_t>.size)
-    IORegistryEntryGetPath(entry, kIOServicePlane, cpath)
-    ioregService.ioDisplayLocation = String(cString: cpath)
+    defer {
+      cpath.deallocate()
+    }
+    if IORegistryEntryGetPath(entry, kIOServicePlane, cpath) == KERN_SUCCESS {
+      ioregService.ioDisplayLocation = String(cString: cpath)
+    }
     if let unmanagedDisplayAttrs = IORegistryEntryCreateCFProperty(entry, "DisplayAttributes" as CFString, kCFAllocatorDefault, IOOptionBits(kIORegistryIterateRecursively)), let displayAttrs = unmanagedDisplayAttrs.takeRetainedValue() as? NSDictionary {
       ioregService.displayAttributes = displayAttrs
       if let productAttrs = displayAttrs.value(forKey: "ProductAttributes") as? NSDictionary {
@@ -237,18 +250,26 @@ class Arm64DDC: NSObject {
       IOObjectRelease(ioregRoot)
     }
     var iterator = io_iterator_t()
-    defer {
-      IOObjectRelease(iterator)
-    }
     var ioregService = IOregService()
     guard IORegistryEntryCreateIterator(ioregRoot, "IOService", IOOptionBits(kIORegistryIterateRecursively), &iterator) == KERN_SUCCESS else {
       return ioregServicesForMatching
+    }
+    defer {
+      IOObjectRelease(iterator)
     }
     let keyDCPAVServiceProxy = "DCPAVServiceProxy"
     let keysFramebuffer = ["AppleCLCD2", "IOMobileFramebufferShim"]
     while true {
       guard let objectOfInterest = ioregIterateToNextObjectOfInterest(interests: [keyDCPAVServiceProxy] + keysFramebuffer, iterator: &iterator) else {
         break
+      }
+      defer {
+        if objectOfInterest.entry != IO_OBJECT_NULL {
+          IOObjectRelease(objectOfInterest.entry)
+        }
+        if objectOfInterest.preceedingEntry != IO_OBJECT_NULL {
+          IOObjectRelease(objectOfInterest.preceedingEntry)
+        }
       }
       if keysFramebuffer.contains(objectOfInterest.name) {
         ioregService = self.getIORegServiceAppleCDC2Properties(entry: objectOfInterest.entry)
