@@ -8,7 +8,7 @@
 "App menu" = "App选项";
 
 /* Shown in the alert dialog */
-"Are you sure you want to enable a longer delay? Doing so may freeze your system and require a restart. Start at login will be disabled as a safety measure." = "您确定要启用更长的延迟吗？这样做可能会使其它奔溃并需要重新启动。作为安全措施，登录时启动将被禁用。";
+"Are you sure you want to enable a longer delay? Doing so may freeze your system and require a restart. Start at login will be disabled as a safety measure." = "您确定要启用更长的延迟吗？这样做可能导致系统卡死并需要重新启动。作为安全措施，登录时启动将被禁用。";
 
 /* Shown in the alert dialog */
 "Are you sure you want to reset all settings?" = "确定要重置所有的设置吗？";
