@@ -1,0 +1,22 @@
+{
+  "fill": {
+    "solid": "srgb:0.12549,0.12549,0.12549,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "MonitorControl.png",
+          "name": "MonitorControl"
+        }
+      ],
+      "specular": false
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}
