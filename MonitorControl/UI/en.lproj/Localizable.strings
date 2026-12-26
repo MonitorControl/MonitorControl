@@ -133,6 +133,12 @@
 /* Shown in the Display Settings */
 "This is a virtual display (examples: AirPlay, Sidecar, display connected via a DisplayLink Dock or similar) which does not allow hardware or software gammatable control. Shading is used as a substitute but only in non-mirror scenarios. Mouse cursor will be unaffected and artifacts may appear when entering/leaving full screen mode." = "This is a virtual display (examples: AirPlay, Sidecar, display connected via a DisplayLink Dock or similar) which does not allow hardware or software gammatable control. Shading is used as a substitute but only in non-mirror scenarios. Mouse cursor will be unaffected and artifacts may appear when entering/leaving full screen mode.";
 
+/* Shown in the onboarding window */
+"To use the standard brightness and volume keys, add MonitorControl in System Settings > Privacy & Security > System & App Protection Override.\nYou can also use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access." = "To use the standard brightness and volume keys, add MonitorControl in System Settings > Privacy & Security > System & App Protection Override.\nYou can also use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access.";
+
+/* Shown in the alert dialog */
+"To use the standard brightness and volume keys, enable MonitorControl in System Settings > Privacy & Security > System & App Protection Override.\n\nYou can still use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access." = "To use the standard brightness and volume keys, enable MonitorControl in System Settings > Privacy & Security > System & App Protection Override.\n\nYou can still use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access.";
+
 /* Unknown display name */
 "Unknown" = "Unknown";
 
@@ -147,6 +153,9 @@
 
 /* Shown in the alert dialog */
 "Yes" = "Yes";
+
+/* Shown in the alert dialog */
+"You can still use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access." = "You can still use the menu sliders and custom keyboard shortcuts in Settings > Keyboard without granting this access.";
 
 /* Shown in the alert dialog */
 "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work" = "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work";

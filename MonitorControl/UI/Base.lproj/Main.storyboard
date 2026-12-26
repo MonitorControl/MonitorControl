@@ -2313,6 +2313,7 @@ DQ
                     </view>
                     <connections>
                         <outlet property="permissionsButton" destination="j2w-H2-9zU" id="4Eb-J5-znC"/>
+                        <outlet property="permissionsDescriptionTextField" destination="GSh-nh-adY" id="M9c-27-3Ob"/>
                     </connections>
                 </viewController>
                 <customObject id="YML-6F-4Tw" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
