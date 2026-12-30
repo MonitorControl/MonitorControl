@@ -79,6 +79,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   @objc func prefsClicked(_: AnyObject) {
     os_log("Settings clicked", type: .info)
+    menu?.closeMenu()
+    NSApp.activate(ignoringOtherApps: true)
     self.settingsWindowController.show()
   }
 
