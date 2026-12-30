@@ -246,6 +246,7 @@ class MenuHandler: NSMenu, NSMenuDelegate {
       settingsIcon.frame = NSRect(x: menuItemView.frame.maxX - iconSize * 3 - 20 - 17 + compensateForBlock, y: menuItemView.frame.origin.y + 5, width: iconSize, height: iconSize)
       settingsIcon.imageScaling = .scaleProportionallyUpOrDown
       settingsIcon.action = #selector(app.prefsClicked)
+      settingsIcon.target = app
 
       let updateIcon = NSButton()
       updateIcon.bezelStyle = .regularSquare
@@ -272,6 +273,7 @@ class MenuHandler: NSMenu, NSMenuDelegate {
       quitIcon.frame = NSRect(x: menuItemView.frame.maxX - iconSize - 17 + compensateForBlock, y: menuItemView.frame.origin.y + 5, width: iconSize, height: iconSize)
       quitIcon.imageScaling = .scaleProportionallyUpOrDown
       quitIcon.action = #selector(app.quitClicked)
+      quitIcon.target = app
 
       menuItemView.addSubview(settingsIcon)
       menuItemView.addSubview(updateIcon)
@@ -283,11 +285,15 @@ class MenuHandler: NSMenu, NSMenuDelegate {
       if app.macOS10() {
         self.insertItem(NSMenuItem.separator(), at: self.items.count)
       }
-      self.insertItem(withTitle: NSLocalizedString("Settings…", comment: "Shown in menu"), action: #selector(app.prefsClicked), keyEquivalent: ",", at: self.items.count)
+      let settingsItem = NSMenuItem(title: NSLocalizedString("Settings…", comment: "Shown in menu"), action: #selector(app.prefsClicked), keyEquivalent: ",")
+      settingsItem.target = app
+      self.insertItem(settingsItem, at: self.items.count)
       let updateItem = NSMenuItem(title: NSLocalizedString("Check for updates…", comment: "Shown in menu"), action: #selector(app.updaterController.checkForUpdates(_:)), keyEquivalent: "")
       updateItem.target = app.updaterController
       self.insertItem(updateItem, at: self.items.count)
-      self.insertItem(withTitle: NSLocalizedString("Quit", comment: "Shown in menu"), action: #selector(app.quitClicked), keyEquivalent: "q", at: self.items.count)
+      let quitItem = NSMenuItem(title: NSLocalizedString("Quit", comment: "Shown in menu"), action: #selector(app.quitClicked), keyEquivalent: "q")
+      quitItem.target = app
+      self.insertItem(quitItem, at: self.items.count)
     }
   }
 }
